@@ -11,6 +11,9 @@ export const BOOK_URL = 'https://edu.omilkyway.org/wenchang-yinzhi-wen/';
 // 這時 index.html 不能放 Google 代碼，「關於本書」也不會提到 GA。
 export const GA_MEASUREMENT_ID = 'G-J1H4CXXMDT';
 
+// 讀者回饋表單（SuiteDash 的 Support Form，四本書和作品首頁共用同一張）
+export const FEEDBACK_URL = 'https://support.omilkyway.org/frm/zL9XvRKy4Zbcynvq';
+
 export const SAVE_KEY = 'yinzhiBook.v1';
 export const DAILY_KEY = 'yinzhiDaily.v1';
 export const PREFS_KEY = 'yinzhiPrefs.v1'; // 閱讀偏好（顯示注音），和進度分開存

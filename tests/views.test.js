@@ -1072,6 +1072,14 @@ describe('目錄與關於', () => {
       expect(text()).toMatch(/Google Analytics[^。]*不包含/);
     });
   }
+  it('關於本書：有回饋表單的按鈕，另開分頁', () => {
+    app.go('about');
+    const a = $('.about-feedback');
+    expect(a.textContent).toBe('我要回饋');
+    expect(a.getAttribute('href')).toBe('https://support.omilkyway.org/frm/zL9XvRKy4Zbcynvq');
+    expect(a.getAttribute('target')).toBe('_blank');
+    expect(a.getAttribute('rel')).toContain('noopener');
+  });
   it('清除進度要按兩次才生效；每日種福的紀錄會留著', () => {
     store.lightLamp('ch05', 0);
     store.setMatchDone();
