@@ -386,6 +386,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 @keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 
 /* ── 我的福田：一幅畫蓋著 3 列 × 4 欄、共十二塊還沒開的田 ── */
+.land-back { margin-bottom: 18px; }
 .land-frame { position: relative; aspect-ratio: 3 / 2; margin: 12px 0; overflow: hidden; border: 1px solid var(--gold-2); border-radius: 12px; box-shadow: 0 8px 22px rgba(74, 26, 16, 0.2); }
 .land-frame img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
 .land-frame .zoom-btn { position: absolute; top: 0; left: 0; }

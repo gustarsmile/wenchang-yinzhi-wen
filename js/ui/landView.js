@@ -1,9 +1,11 @@
 import { el, button, append, artFigure } from './dom.js';
 import { PARTS, TOTAL_LAMPS, LAND_ART, LAND_ALT, MATCH_AFTER } from '../config.js';
+import { prevRoute } from '../book.js';
 
 // 我的福田：一幅畫被十二塊還沒開墾的田蓋住（3 列 × 4 欄），讀完一段就開一塊。
 // 十二塊＝十一段各一塊，加上「古今對照」；順序就是翻頁的順序。
 // 有種子的段要把種子全部種下；沒有種子的段，讀過就算；「古今對照」要配對完成。
+// 這是全書的結尾，中途不會把讀者帶過來；自己從頂列或目錄過來看進度的，要回得去。
 export function landPlots(ctx) {
   const { book, store } = ctx;
   const done = store.completedParts(book.chapters);
@@ -20,8 +22,16 @@ export function renderLand(root, ctx) {
   const plots = landPlots(ctx);
   const opened = plots.filter((p) => p.clear).length;
 
+  // 讀到一半過來的人，最上面就有回去的按鈕。照順序讀完過來的不用（頁尾有上一頁）
+  const back = ctx.resume();
+  const midway = back != null && back !== prevRoute(book.chapters, 'land');
   const page = el('section', 'page land');
-  append(page, el('p', 'ch-kicker', '你的進度'), el('h1', null, '我的福田'));
+  append(
+    page,
+    midway ? button(`‹ 回到「${ctx.routeTitle(back)}」`, 'btn primary land-back', () => go(back), 'back') : null,
+    el('p', 'ch-kicker', '你的進度'),
+    el('h1', null, '我的福田'),
+  );
 
   const allClear = opened === plots.length;
   let frame;

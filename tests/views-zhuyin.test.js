@@ -417,7 +417,7 @@ describe('開著注音時，種子照常可以種', () => {
     }
     expect(store.litCount('ch05')).toBe(3);
   });
-  it('一頁全部種下，照樣出現「開了一塊花田」的訊息', () => {
+  it('一頁全部種下，照樣出現種完的訊息', () => {
     $$('.lamp').forEach((l) => l.click());
     expect($('.lamps-done').hidden).toBe(false);
     expect($('.lamps-done').textContent).toContain('〈濟急救危〉的種子全部種下了');

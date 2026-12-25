@@ -4,6 +4,8 @@ import { lampList, partChapters, chapterTitle, chapterRaw, splitSentences } from
 import { PARTS } from '../config.js';
 import { annotateForDisplay } from '../zhuyin.js';
 
+const SCENARIO_TITLE = '生活裡的這一段';
+
 // 「全篇十一段」一覽：怎麼分組、每一段一句話（tocView.js 的小標和這裡的分組一致）
 export const OVERVIEW_GROUPS = [
   ['帝君怎麼做', [1, 2]],
@@ -70,7 +72,7 @@ function storyBox(story) {
 // 種子清單（四個典故、各頁的善行）：一列一顆種子，點了才發芽、才顯示白話。
 // 程式裡的名字沿用《太上感應篇》那本的「燈」（lamps、lit）
 function lampsBlock(block, ch, ctx, raws) {
-  const { store, book, go } = ctx;
+  const { store, book } = ctx;
   const total = block.items.length;
   const box = el('div', `lamps tone-${block.tone}`);
 
@@ -80,15 +82,12 @@ function lampsBlock(block, ch, ctx, raws) {
   box.appendChild(head);
   box.appendChild(el('p', 'hint', LIST_HINT[block.tone] || LIST_HINT.good));
 
-  const done = el('p', 'lamps-done');
-  const doneText = el('span');
-  append(done, doneText, button('去看看', 'link', () => go('land')));
+  // 只告訴他往下還有什麼，不放連結：這時候人還在讀，被帶到「我的福田」就中斷了
+  const done = el('p', 'lamps-done', `〈${chapterTitle(ch)}〉的種子全部種下了。往下還有「${SCENARIO_TITLE}」。`);
 
   const refresh = () => {
     count.textContent = `已種下 ${store.litCount(ch.id)}／${total}`;
-    const pageDone = store.isChapterComplete(ch);
-    done.hidden = !pageDone;
-    if (pageDone) doneText.textContent = `〈${ch.title}〉的種子全部種下了，「我的福田」開了一塊花田。`;
+    done.hidden = !store.isChapterComplete(ch);
   };
 
   // 清單長的時候分成幾組，各有小標；每一組是一個 <ol>
@@ -147,7 +146,7 @@ function lampsBlock(block, ch, ctx, raws) {
 function scenarioSection(ch, ctx) {
   const { store } = ctx;
   const sec = el('section', 'scenario');
-  append(sec, el('h2', null, '生活裡的這一段'), el('p', 'prompt', ch.scenario.prompt));
+  append(sec, el('h2', null, SCENARIO_TITLE), el('p', 'prompt', ch.scenario.prompt));
   const reply = el('p', 'reply');
   reply.hidden = true;
   reply.setAttribute('aria-live', 'polite');

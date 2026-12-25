@@ -99,11 +99,22 @@ describe('封面', () => {
       expect($('[data-action="start"]'), last).toBeTruthy();
     }
   });
-  it('上次停在古今對照或我的福田，也能繼續', () => {
+  it('上次停在古今對照，也能繼續', () => {
     app.go('match'); app.go('');
     expect($('[data-action="continue"]').textContent).toBe('繼續閱讀：古今對照');
-    app.go('land'); app.go('');
-    expect($('[data-action="continue"]').textContent).toBe('繼續閱讀：我的福田');
+  });
+  it('中途去「我的福田」看過進度，「繼續閱讀」還是原來讀的那一頁', () => {
+    app.go('ch/5'); app.go('land'); app.go('');
+    expect($('[data-action="continue"]').textContent).toBe('繼續閱讀：第五段 濟急救危');
+  });
+  it('舊的紀錄停在「我的福田」（以前會把它也記成讀到的地方）：接最後翻到的新頁；一頁都沒翻過就是還沒開始', () => {
+    const at = (seen) => {
+      boot({ storage: memoryStorage({ [SAVE_KEY]: JSON.stringify({ v: 1, lamps: {}, seen, scenario: {}, match: false, last: 'land' }) }) });
+      return $('[data-action="continue"]')?.textContent ?? null;
+    };
+    expect(at(['ch01', 'ch02'])).toBe('繼續閱讀：第二段 四個典故');
+    expect(at(book.chapters.map((c) => c.id))).toBe('繼續閱讀：第十一段 結語');
+    expect(at([])).toBeNull();
   });
   it('封面不顯示頂列，其他頁有', () => {
     expect($('.topbar').hidden).toBe(true);
@@ -350,27 +361,29 @@ describe('種子', () => {
     expect($$('.lamp-row .plain')[2].hidden).toBe(false);
     expect($$('.lamp.lit')).toHaveLength(1);
   });
-  it('一頁全部種下後出現訊息：「我的福田」開了一塊花田，可以直接過去看', () => {
+  it('一頁全部種下後出現訊息，人留在這一頁：沒有連結把讀到一半的人帶走，田照樣開一塊', () => {
     app.go('ch/5');
     expect($('.lamps-done').hidden).toBe(true);
     $$('.lamp').slice(0, 11).forEach((p) => p.click());
     expect($('.lamps-done').hidden).toBe(true); // 還差一顆
     $$('.lamp')[11].click();
     expect($('.lamps-done').hidden).toBe(false);
-    expect($('.lamps-done').textContent).toContain('〈濟急救危〉的種子全部種下了，「我的福田」開了一塊花田。');
+    expect($$('.lamps-done button, .lamps-done a')).toHaveLength(0);
+    expect(window.location.hash).toBe('#/ch/5');
     expect(store.isChapterComplete(book.chapters[4])).toBe(true);
     expect(store.isPartComplete(book.chapters, 5)).toBe(true);
-    $('.lamps-done button').click();
-    expect(window.location.hash).toBe('#/land');
-    expect($$('.land-tile')[4].classList.contains('clear')).toBe(true); // 說開了一塊，就真的開了那一塊
+    app.go('land');
+    expect($$('.land-tile')[4].classList.contains('clear')).toBe(true);
   });
-  it('每一頁有種子的頁，種完說的都是自己這一頁；已經種完的頁，回來時訊息還在', () => {
+  it('每一頁有種子的頁，種完說的都是自己這一頁，「往下還有什麼」和接下來真正的標題一樣；回來時訊息還在', () => {
     for (const ch of book.chapters.filter((c) => lampList(c))) {
       app.go(`ch/${ch.no}`);
       expect($('.lamps-done').hidden, ch.id).toBe(true);
       $$('.lamp').forEach((p) => p.click());
       expect($('.lamps-done').hidden, ch.id).toBe(false);
-      expect($('.lamps-done').textContent, ch.id).toContain(`〈${ch.title}〉的種子全部種下了`);
+      expect($('.lamps-done').textContent, ch.id).toBe(`〈${ch.title}〉的種子全部種下了。往下還有「生活裡的這一段」。`);
+      expect($('.lamps').nextElementSibling, ch.id).toBeNull(); // 清單就是經文的最後一塊
+      expect($('.sutra').nextElementSibling.querySelector('h2').textContent, ch.id).toBe('生活裡的這一段');
     }
     expect(store.totalLit()).toBe(60);
     app.go('ch/8');
@@ -716,7 +729,7 @@ describe('古今對照', () => {
     rightOf(left).click(); // 左邊那一句還選著，直接再點對的就行
     expect(left.disabled).toBe(true);
   });
-  it('八組全對：顯示完成並記錄，可以直接去看「我的福田」', () => {
+  it('八組全對：顯示完成並記錄，留在這一頁（後面還有一頁〈結語〉），田照樣開一塊', () => {
     app.go('match');
     expect($('.match-done').hidden).toBe(true);
     for (const left of $$('.match-left button').slice(0, 7)) { left.click(); rightOf(left).click(); }
@@ -729,9 +742,9 @@ describe('古今對照', () => {
     expect($('.match-done').textContent).toContain(book.match.done);
     expect($('.match-msg').textContent).toBe('');
     expect(store.isMatchDone()).toBe(true);
-    expect($('.match-done button').textContent).toBe('去看「我的福田」');
-    $('.match-done button').click();
-    expect(window.location.hash).toBe('#/land');
+    expect($$('.match-done button, .match-done a')).toHaveLength(0);
+    expect(window.location.hash).toBe('#/match');
+    app.go('land');
     expect($$('.land-tile')[10].classList.contains('clear')).toBe(true); // 「古今對照」那一塊田開了
   });
   it('完成過之後再進來：說明已經完成過，盤面重新開始，可以再玩一次', () => {
@@ -874,6 +887,37 @@ describe('我的福田', () => {
     app.go('land');
     $('.land-actions button').click();
     expect(window.location.hash).toBe('#/daily');
+  });
+  it('讀到一半過來看進度：最上面就有「回到」那一頁的按鈕，頁尾的上一頁也是那一頁', () => {
+    app.go('ch/5');
+    $('.tb-lamps').click();
+    expect(window.location.hash).toBe('#/land');
+    expect($('[data-action="back"]').textContent).toBe('‹ 回到「濟急救危」');
+    expect($('.land').firstElementChild).toBe($('[data-action="back"]')); // 不用往下找
+    expect($('[data-action="prev"]').textContent).toBe('‹ 濟急救危');
+    $('[data-action="back"]').click();
+    expect(window.location.hash).toBe('#/ch/5');
+    $('.tb-lamps').click();
+    $('[data-action="prev"]').click();
+    expect(window.location.hash).toBe('#/ch/5');
+  });
+  it('中間繞去目錄或每日種福，還是回得到原來讀的那一頁；從古今對照過來的回古今對照', () => {
+    app.go('ch/8'); app.go('toc'); app.go('land');
+    expect($('[data-action="back"]').textContent).toBe('‹ 回到「十勿」');
+    app.go('daily'); app.go('land');
+    $('[data-action="back"]').click();
+    expect(window.location.hash).toBe('#/ch/8');
+    app.go('match'); app.go('land');
+    expect($('[data-action="back"]').textContent).toBe('‹ 回到「古今對照」');
+  });
+  it('照順序讀完過來的人不會看到「回到」；還沒讀過、直接從目錄過來的也沒有', () => {
+    app.go('toc'); app.go('land');
+    expect($('[data-action="back"]')).toBeNull();
+    app.go('ch/11');
+    $('[data-action="next"]').click();
+    expect(window.location.hash).toBe('#/land');
+    expect($('[data-action="back"]')).toBeNull();
+    expect($('[data-action="prev"]').textContent).toBe('‹ 結語');
   });
 });
 

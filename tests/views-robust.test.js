@@ -139,6 +139,11 @@ describe('左右滑翻頁', () => {
     swipe(120, 300, { target: $('.match h1') });
     expect(window.location.hash).toBe('#/ch/10');
   });
+  it('讀到一半去「我的福田」看進度，右滑回到原來那一頁，不是最後一頁', () => {
+    app.go('ch/3'); app.go('land');
+    swipe(120, 300, { target: $('.land h1') });
+    expect(window.location.hash).toBe('#/ch/3');
+  });
   it('touchcancel 之後的 touchend 不算數', () => {
     app.go('ch/3');
     touch('touchstart', $('.view'), [pt(300, 300)]);
@@ -168,6 +173,9 @@ describe('鍵盤翻頁', () => {
     expect(seen).toEqual(['#/match', '#/ch/11', '#/land', '#/land']);
     key('ArrowLeft');
     expect(window.location.hash).toBe('#/ch/11');
+    app.go('ch/3'); app.go('land'); // 讀到一半過來看進度的，左鍵回到原來那一頁
+    key('ArrowLeft');
+    expect(window.location.hash).toBe('#/ch/3');
   });
   it('翻頁後焦點移到新頁的標題（螢幕閱讀器會唸出新的一頁，鍵盤也不會迷路）', () => {
     app.go('ch/3');
