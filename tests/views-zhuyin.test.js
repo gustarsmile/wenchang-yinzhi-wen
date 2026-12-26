@@ -400,7 +400,7 @@ describe('開著注音時，種子照常可以種', () => {
     expect(store.isLit('ch05', 0)).toBe(true);
   });
   // 不是難詞的字：直接掛在 .raw 底下的 ruby（難詞裡的字點了是開註解，不是種種子）
-  const plainRuby = (row) => row.querySelector('.raw > ruby');
+  const plainRuby = (row) => row.querySelector('.phrase > ruby');
   it('點那一列的原文也會種下：點在字上、點在注音上都算', () => {
     const rows = $$('.lamp-row').filter(plainRuby);
     expect(rows.length).toBeGreaterThan(10);
@@ -601,6 +601,6 @@ describe('rawWithTerms 的注音', () => {
   it('某個字沒有讀音（資料缺漏）：那個字照原樣顯示，不加空的 ruby', () => {
     const { node, setReadings } = rawWithTerms('帝君曰：', [], {});
     setReadings(['ㄉㄧˋ', null, 'ㄩㄝ', null]);
-    expect(node.innerHTML).toBe('<ruby>帝<rt><span class="zy"><span class="zy-col"><span>ㄉ</span><span>ㄧ</span></span><span class="zy-tone" data-tone="4">ˋ</span></span></rt></ruby>君<ruby>曰<rt><span class="zy"><span class="zy-col"><span>ㄩ</span><span>ㄝ</span></span></span></rt></ruby>：');
+    expect(node.innerHTML).toBe('<span class="phrase"><ruby>帝<rt><span class="zy"><span class="zy-col"><span>ㄉ</span><span>ㄧ</span></span><span class="zy-tone" data-tone="4">ˋ</span></span></rt></ruby>君<ruby>曰<rt><span class="zy"><span class="zy-col"><span>ㄩ</span><span>ㄝ</span></span></span></rt></ruby>：</span>');
   });
 });
