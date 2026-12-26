@@ -5,6 +5,7 @@ import { createApp } from '../js/app.js';
 import { createStore } from '../js/state.js';
 import { createDaily } from '../js/daily.js';
 import { createSpeech } from '../js/speech.js';
+import { noteWithPinyin } from '../js/pinyin.js';
 import { lampList, chapterTitle, chapterRaw, pages, plotCount } from '../js/book.js';
 import { OVERVIEW_GROUPS } from '../js/ui/chapterView.js';
 import { landPlots } from '../js/ui/landView.js';
@@ -185,7 +186,7 @@ describe('章節頁', () => {
       expect($('.chapter h1').textContent, ch.id).toBe(chapterTitle(ch));
       expect($('.chapter h1').textContent, ch.id).toBe(PARTS[ch.no - 1]);
       expect($('.ch-sub').textContent, ch.id).toBe(ch.subtitle);
-      expect($('.ch-side .lead').textContent, ch.id).toBe(ch.lead);
+      expect($('.ch-side .lead').textContent, ch.id).toBe(noteWithPinyin(ch.lead));
       const first = ch.blocks[0].type === 'list' ? ch.blocks[0].items[0] : ch.blocks[0];
       expect($('.sutra').textContent, ch.id).toContain(first.raw.slice(0, 8));
       expect($('.sutra').textContent, ch.id).toContain(first.plain.slice(0, 8));

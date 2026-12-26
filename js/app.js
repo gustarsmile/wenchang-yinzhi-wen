@@ -40,7 +40,7 @@ function detectEmbedded(win) {
   try { return win.self !== win.top; } catch { return true; }
 }
 
-// zhuyin 是注音資料（js/data/zhuyin.json），沒有就沒有「注音」開關；prefs 沒給就用不保存的
+// zhuyin 是注音資料（js/data/zhuyin.json），沒有就沒有「標音」開關；prefs 沒給就用不保存的
 export function createApp({
   root, book, store, daily, speech, zhuyin = null, prefs = createPrefs(null),
   win = globalThis.window, embedded = detectEmbedded(win),

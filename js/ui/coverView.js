@@ -21,7 +21,7 @@ export function renderCover(root, ctx) {
     el('p', 'cover-kicker', '互動電子書'),
     el('h1', null, BOOK_TITLE),
     el('p', 'cover-by', SOURCE.byline),
-    el('p', 'cover-intro', `「欲廣福田，須憑心地。」全文只有 ${SOURCE.chars.toLocaleString('en-US')} 個字，這裡有原文、白話、註解、注音和朗讀，四個典故的故事，還有 ${TOTAL_LAMPS} 顆等你種下的種子。`),
+    el('p', 'cover-intro', `「欲廣福田，須憑心地。」全文只有 ${SOURCE.chars.toLocaleString('en-US')} 個字，這裡有原文、白話、註解、注音、拼音和朗讀，四個典故的故事，還有 ${TOTAL_LAMPS} 顆等你種下的種子。`),
   );
 
   const actions = el('div', 'cover-actions');

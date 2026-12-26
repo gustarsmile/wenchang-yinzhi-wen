@@ -50,7 +50,7 @@ function boot({
 }
 const $ = (sel) => root.querySelector(sel);
 const $$ = (sel) => [...root.querySelectorAll(sel)];
-const toggle = () => $('[data-action="toggle-zhuyin"]');
+const toggle = () => $('[data-action="marks-zhuyin"]');
 const hanCount = (s) => [...s].filter(isHan).length;
 // 把注音（<rt>）拿掉之後剩下的字
 function baseText(node) {
@@ -82,10 +82,9 @@ describe('注音開關', () => {
   it('每一頁的「經文」標題列都有一顆，和「朗讀」「白話」放在一起；預設是關的', () => {
     for (const ch of book.chapters) {
       app.go(`ch/${ch.no}`);
-      expect($$('[data-action="toggle-zhuyin"]'), ch.id).toHaveLength(1);
+      expect($$('[data-action="marks-zhuyin"]'), ch.id).toHaveLength(1);
       expect(toggle().closest('.sec-tools'), ch.id).toBeTruthy();
       expect(toggle().tagName, ch.id).toBe('BUTTON');
-      expect(toggle().textContent, ch.id).toBe('注音：關');
       expect(toggle().getAttribute('aria-pressed'), ch.id).toBe('false');
     }
   });
@@ -102,7 +101,6 @@ describe('注音開關', () => {
   it('打開：這一頁原文的每個漢字都變成 <ruby>字<rt>注音</rt></ruby>（注音拆成直排的一欄＋調號），標點不加', () => {
     app.go('ch/1');
     toggle().click();
-    expect(toggle().textContent).toBe('注音：開');
     expect(toggle().getAttribute('aria-pressed')).toBe('true');
     expect($('.sutra').classList.contains('zhuyin-on')).toBe(true);
 
@@ -173,7 +171,6 @@ describe('注音開關', () => {
       toggle().click();
       expect($$('ruby').length, `第 ${no} 頁`).toBeGreaterThan(0);
       toggle().click();
-      expect(toggle().textContent, `第 ${no} 頁`).toBe('注音：關');
       expect(toggle().getAttribute('aria-pressed'), `第 ${no} 頁`).toBe('false');
       expect($$('ruby, rt'), `第 ${no} 頁`).toHaveLength(0);
       expect($$('.sutra .raw').map((n) => n.textContent).join(''), `第 ${no} 頁`).toBe(chapterRaw(book.chapters[no - 1]));
@@ -223,7 +220,6 @@ describe('注音開關的狀態會被記住', () => {
     app.go('ch/1');
     toggle().click();
     app.go('ch/7');
-    expect(toggle().textContent).toBe('注音：開');
     expect(toggle().getAttribute('aria-pressed')).toBe('true');
     expect($$('.sutra ruby')).toHaveLength(hanCount(chapterRaw(book.chapters[6])));
     app.go('toc');
@@ -236,7 +232,7 @@ describe('注音開關的狀態會被記住', () => {
     toggle().click();
     toggle().click();
     app.go('ch/2');
-    expect(toggle().textContent).toBe('注音：關');
+    expect(toggle().getAttribute('aria-pressed')).toBe('false');
     expect($$('ruby')).toHaveLength(0);
   });
 
@@ -245,11 +241,11 @@ describe('注音開關的狀態會被記住', () => {
     toggle().click();
     const storage = prefsStorage;
     boot({ storage, hash: '#/ch/3' });
-    expect(toggle().textContent).toBe('注音：開');
+    expect(toggle().getAttribute('aria-pressed')).toBe('true');
     expect($$('.sutra ruby')).toHaveLength(hanCount(chapterRaw(book.chapters[2])));
     toggle().click();
     boot({ storage, hash: '#/ch/3' });
-    expect(toggle().textContent).toBe('注音：關');
+    expect(toggle().getAttribute('aria-pressed')).toBe('false');
     expect($$('ruby')).toHaveLength(0);
   });
 
@@ -259,14 +255,14 @@ describe('注音開關的狀態會被記住', () => {
     app.go('ch/1');
     expect(prefsStorage.getItem(PREFS_KEY)).toBeNull(); // 沒動過開關就不寫
     toggle().click();
-    expect(JSON.parse(prefsStorage.getItem(PREFS_KEY))).toEqual({ v: 1, zhuyin: true });
+    expect(JSON.parse(prefsStorage.getItem(PREFS_KEY))).toEqual({ v: 1, marks: 'zhuyin' });
     toggle().click();
-    expect(JSON.parse(prefsStorage.getItem(PREFS_KEY))).toEqual({ v: 1, zhuyin: false });
+    expect(JSON.parse(prefsStorage.getItem(PREFS_KEY))).toEqual({ v: 1, marks: 'off' });
   });
 
   it('同一個網域底下《太上感應篇》那本開了注音，這本不會跟著開（各存各的）', () => {
     boot({ storage: memoryStorage({ 'ganyingPrefs.v1': JSON.stringify({ v: 1, zhuyin: true }) }), hash: '#/ch/1' });
-    expect(toggle().textContent).toBe('注音：關');
+    expect(toggle().getAttribute('aria-pressed')).toBe('false');
     expect($$('ruby')).toHaveLength(0);
   });
 
@@ -277,7 +273,7 @@ describe('注音開關的狀態會被記住', () => {
     $('[data-action="reset"]').click();
     $('[data-action="reset"]').click();
     app.go('ch/1');
-    expect(toggle().textContent).toBe('注音：開');
+    expect(toggle().getAttribute('aria-pressed')).toBe('true');
   });
 
   it('儲存空間不能用（無痕模式、被擋掉的 iframe）：照樣能開關，換頁也記得，只是重開不會留著', () => {
@@ -286,7 +282,7 @@ describe('注音開關的狀態會被記住', () => {
     expect(() => toggle().click()).not.toThrow();
     expect($$('.sutra ruby').length).toBeGreaterThan(0);
     app.go('ch/2');
-    expect(toggle().textContent).toBe('注音：開');
+    expect(toggle().getAttribute('aria-pressed')).toBe('true');
   });
 
   it('沒有注音資料（zhuyin.json 讀不到）：沒有這顆開關，書照常能讀', () => {
