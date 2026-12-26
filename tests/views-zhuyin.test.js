@@ -601,6 +601,6 @@ describe('rawWithTerms 的注音', () => {
   it('某個字沒有讀音（資料缺漏）：那個字照原樣顯示，不加空的 ruby', () => {
     const { node, setReadings } = rawWithTerms('帝君曰：', [], {});
     setReadings(['ㄉㄧˋ', null, 'ㄩㄝ', null]);
-    expect(node.innerHTML).toBe('<span class="phrase"><ruby>帝<rt><span class="zy"><span class="zy-col"><span>ㄉ</span><span>ㄧ</span></span><span class="zy-tone" data-tone="4">ˋ</span></span></rt></ruby>君<ruby>曰<rt><span class="zy"><span class="zy-col"><span>ㄩ</span><span>ㄝ</span></span></span></rt></ruby>：</span>');
+    expect(node.innerHTML).toBe('<ruby>帝<rt><span class="zy"><span class="zy-col"><span>ㄉ</span><span>ㄧ</span></span><span class="zy-tone" data-tone="4">ˋ</span></span></rt></ruby>君<ruby>曰<rt><span class="zy"><span class="zy-col"><span>ㄩ</span><span>ㄝ</span></span></span></rt></ruby>：');
   });
 });

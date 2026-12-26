@@ -110,7 +110,7 @@ function lampsBlock(block, ch, ctx, raws) {
     const lamp = el('button', 'lamp');
     lamp.type = 'button';
     lamp.setAttribute('aria-label', `第 ${i + 1} 顆種子`);
-    const { node, note, setReadings } = rawWithTerms(item.raw, item.terms, book.glossary, { noteText });
+    const { node, note, setReadings } = rawWithTerms(item.raw, item.terms, book.glossary, { phrases: true, noteText });
     raws.push({ raw: item.raw, setReadings });
     const plain = el('div', 'plain');
     plain.appendChild(el('p', null, item.plain));

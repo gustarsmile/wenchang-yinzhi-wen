@@ -255,7 +255,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .raw .py rt { font-size: 0.42em; }
 .raw .py-text { position: absolute; left: 50%; top: 50%; transform: translate(-50%, calc(-50% - 1.95em)); white-space: nowrap; }
 .pinyin-on .raw-line, .pinyin-on .lamp-row .raw-line { font-size: 1.5rem; line-height: 2.3; letter-spacing: 0; }
-/* 一句話（到標點為止）是一組：放不下就整句換到下一行，不會切成「見他富有，願／他破散；」。
+/* 一列一列的對句：一句話（到標點為止）是一組，放不下就整句換到下一行，不會切成「見他富有，願／他破散；」。
    一句比一行還長時才在句子裡斷行，兩行盡量一樣長，不要只掉一個字下去 */
 .phrase { display: inline-block; max-width: 100%; text-wrap: balance; }
 /* 標音的三選一 */
