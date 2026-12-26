@@ -147,10 +147,26 @@ function lampsBlock(block, ch, ctx, raws) {
   return box;
 }
 
+// 預設收起來，只留標題和「關｜開」（樣子和「標音」同一套）。狀態記在偏好裡，換頁、重開都記得
 function scenarioSection(ch, ctx) {
-  const { store } = ctx;
+  const { store, prefs } = ctx;
   const sec = el('section', 'scenario');
-  append(sec, el('h2', null, SCENARIO_TITLE), el('p', 'prompt', ch.scenario.prompt));
+  const body = el('div', 'scenario-body');
+  const group = el('div', 'marks');
+  group.setAttribute('role', 'group');
+  group.setAttribute('aria-label', SCENARIO_TITLE);
+  const switches = [[false, '關', 'scenario-off'], [true, '開', 'scenario-on']].map(([open, label, action]) => {
+    const b = button(label, 'marks-btn', () => { prefs.setScenario(open); show(open); }, action);
+    group.appendChild(b);
+    return [open, b];
+  });
+  function show(open) {
+    for (const [o, b] of switches) b.setAttribute('aria-pressed', String(o === open));
+    body.hidden = !open;
+  }
+  show(prefs.getScenario());
+  append(sec, append(el('div', 'scenario-head'), el('h2', null, SCENARIO_TITLE), group), body);
+  body.appendChild(el('p', 'prompt', ch.scenario.prompt));
   const reply = el('p', 'reply');
   reply.hidden = true;
   reply.setAttribute('aria-live', 'polite');
@@ -169,7 +185,7 @@ function scenarioSection(ch, ctx) {
     reply.hidden = false;
   }
   buttons.forEach((b) => { b.setAttribute('aria-pressed', 'false'); options.appendChild(b); });
-  append(sec, options, reply, el('p', 'hint', '沒有標準答案，也不計分。選一個最接近你的，看看這一段怎麼說。'));
+  append(body, options, reply, el('p', 'hint', '沒有標準答案，也不計分。選一個最接近你的，看看這一段怎麼說。'));
 
   const saved = store.getScenario(ch.id);
   if (saved !== null && saved < buttons.length) choose(saved);

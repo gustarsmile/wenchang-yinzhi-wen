@@ -13,7 +13,7 @@ describe('閱讀偏好：標音', () => {
   it('打開、關掉都會存起來，下次再開還記得', () => {
     const storage = memoryStorage();
     createPrefs(storage).setMarks('zhuyin');
-    expect(JSON.parse(storage.getItem(PREFS_KEY))).toEqual({ v: 1, marks: 'zhuyin' });
+    expect(JSON.parse(storage.getItem(PREFS_KEY))).toEqual({ v: 1, marks: 'zhuyin', scenario: false });
     expect(createPrefs(storage).getMarks()).toBe('zhuyin');
     createPrefs(storage).setMarks('off');
     expect(createPrefs(storage).getMarks()).toBe('off');
@@ -22,7 +22,7 @@ describe('閱讀偏好：標音', () => {
     const storage = memoryStorage();
     createPrefs(storage).setMarks('zhuyin');
     expect(PREFS_KEY).toBe('yinzhiPrefs.v1');
-    expect(JSON.parse(storage.getItem('yinzhiPrefs.v1'))).toEqual({ v: 1, marks: 'zhuyin' });
+    expect(JSON.parse(storage.getItem('yinzhiPrefs.v1'))).toEqual({ v: 1, marks: 'zhuyin', scenario: false });
   });
   it('只認 off、zhuyin、pinyin：傳別的東西進來一律當成關', () => {
     const p = createPrefs(memoryStorage());
@@ -63,5 +63,32 @@ describe('閱讀偏好：標音', () => {
     const old = (zhuyin) => memoryStorage({ [PREFS_KEY]: JSON.stringify({ v: 1, zhuyin }) });
     expect(createPrefs(old(true)).getMarks()).toBe('zhuyin');
     expect(createPrefs(old(false)).getMarks()).toBe('off');
+  });
+});
+
+describe('閱讀偏好：生活裡的這一段', () => {
+  it('預設不展開；打開、關掉都記得，和標音互不影響', () => {
+    const storage = memoryStorage();
+    expect(createPrefs(storage).getScenario()).toBe(false);
+    createPrefs(storage).setMarks('pinyin');
+    createPrefs(storage).setScenario(true);
+    expect(createPrefs(storage).getScenario()).toBe(true);
+    expect(createPrefs(storage).getMarks()).toBe('pinyin');
+    createPrefs(storage).setMarks('off');
+    expect(createPrefs(storage).getScenario()).toBe(true);
+    createPrefs(storage).setScenario(false);
+    expect(createPrefs(storage).getScenario()).toBe(false);
+  });
+  it('以前存的偏好沒有這一欄、或存的不是 true：都是不展開，標音照舊', () => {
+    for (const extra of [{}, { scenario: 'yes' }, { scenario: 1 }]) {
+      const p = createPrefs(memoryStorage({ [PREFS_KEY]: JSON.stringify({ v: 1, marks: 'zhuyin', ...extra }) }));
+      expect(p.getScenario()).toBe(false);
+      expect(p.getMarks()).toBe('zhuyin');
+    }
+  });
+  it('儲存空間不能用：這一次開著的期間照樣記得', () => {
+    const p = createPrefs(brokenStorage());
+    expect(() => p.setScenario(true)).not.toThrow();
+    expect(p.getScenario()).toBe(true);
   });
 });

@@ -363,7 +363,9 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 
 /* ── 情境題 ── */
 .scenario, .cta { margin-top: 30px; padding: 18px 16px; border: 1px solid var(--line); border-radius: 14px; background: #fff; box-shadow: 0 4px 14px rgba(74, 26, 16, 0.08); }
-.scenario h2 { margin-bottom: 10px; }
+.scenario-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.scenario-head h2 { margin: 0; }
+.scenario-body { margin-top: 12px; }
 .prompt { margin-bottom: 14px; font-size: 1.05rem; }
 .options { display: grid; gap: 10px; }
 .option { padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); font: inherit; line-height: 1.6; text-align: left; cursor: pointer; }

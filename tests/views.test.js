@@ -562,6 +562,24 @@ describe('情境題', () => {
     expect(opts.map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'true', 'false']);
     expect(store.getScenario(SAMPLE.id)).toBe(1);
   });
+  it('平常收起來，只留標題和「關｜開」；打開了，換頁還是開著；關掉，換頁還是關著', () => {
+    const pressed = () => $$('.scenario .marks-btn').filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.textContent);
+    expect(texts('.scenario .marks-btn')).toEqual(['關', '開']);
+    expect($('.scenario h2').textContent).toBe('生活裡的這一段');
+    expect($('.scenario h2').closest('[hidden]')).toBeNull();
+    expect(pressed()).toEqual(['關']);
+    expect($('.scenario .prompt').closest('[hidden]')).toBeTruthy();
+    $('[data-action="scenario-on"]').click();
+    expect(pressed()).toEqual(['開']);
+    expect($('.scenario .prompt').closest('[hidden]')).toBeNull();
+    app.go('ch/3');
+    expect(pressed()).toEqual(['開']);
+    expect($('.scenario .prompt').closest('[hidden]')).toBeNull();
+    $('[data-action="scenario-off"]').click();
+    app.go(`ch/${SAMPLE.no}`);
+    expect(pressed()).toEqual(['關']);
+    expect($('.scenario .prompt').closest('[hidden]')).toBeTruthy();
+  });
   it('可以改選', () => {
     $$('.scenario .option')[0].click();
     $$('.scenario .option')[2].click();

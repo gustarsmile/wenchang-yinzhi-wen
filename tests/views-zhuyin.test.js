@@ -255,9 +255,9 @@ describe('注音開關的狀態會被記住', () => {
     app.go('ch/1');
     expect(prefsStorage.getItem(PREFS_KEY)).toBeNull(); // 沒動過開關就不寫
     toggle().click();
-    expect(JSON.parse(prefsStorage.getItem(PREFS_KEY))).toEqual({ v: 1, marks: 'zhuyin' });
+    expect(JSON.parse(prefsStorage.getItem(PREFS_KEY))).toEqual({ v: 1, marks: 'zhuyin', scenario: false });
     toggle().click();
-    expect(JSON.parse(prefsStorage.getItem(PREFS_KEY))).toEqual({ v: 1, marks: 'off' });
+    expect(JSON.parse(prefsStorage.getItem(PREFS_KEY))).toEqual({ v: 1, marks: 'off', scenario: false });
   });
 
   it('同一個網域底下《太上感應篇》那本開了注音，這本不會跟著開（各存各的）', () => {

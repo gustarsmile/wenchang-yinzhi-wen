@@ -106,7 +106,7 @@ describe('「標音」三選一', () => {
   afterEach(() => { app.destroy(); app = null; });
 
   it('關、注音、拼音，永遠只有一個是選著的，預設是關', () => {
-    expect([...root.querySelectorAll('.marks-btn')].map((b) => b.textContent)).toEqual(['關', '注音', '拼音']);
+    expect([...root.querySelectorAll('.sutra .marks-btn')].map((b) => b.textContent)).toEqual(['關', '注音', '拼音']);
     expect(pressed()).toEqual(['off']);
     btn('pinyin').click();
     expect(pressed()).toEqual(['pinyin']);
@@ -145,7 +145,7 @@ describe('「標音」三選一', () => {
         expect(copy.textContent).toBe(items[i]);
       });
     }
-    expect(JSON.parse(storage.getItem(PREFS_KEY))).toEqual({ v: 1, marks: 'pinyin' });
+    expect(JSON.parse(storage.getItem(PREFS_KEY))).toEqual({ v: 1, marks: 'pinyin', scenario: false });
   });
   it('以前開著注音的人，進來還是注音', () => {
     boot({ saved: { v: 1, zhuyin: true } });
