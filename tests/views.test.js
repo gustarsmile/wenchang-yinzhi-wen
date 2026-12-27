@@ -1135,6 +1135,16 @@ describe('目錄與關於', () => {
       expect(text()).toMatch(/Google Analytics[^。]*不包含/);
     });
   }
+  // 2026-12-27 書的主人：我們不是專門解經的法師，五本都要聲明內容僅供參考
+  it('封面有一行「僅供參考」；關於本書一進來先看到「內容僅供參考」，同一句話不在後面重複', () => {
+    app.go('');
+    expect($('.cover-note').textContent).toBe('白話和註解僅供參考，義理請以原文和古註為準。');
+    app.go('about');
+    const first = $('.about-sec');
+    expect(first.querySelector('h2').textContent).toBe('內容僅供參考');
+    for (const s of ['不是專門講解經典的法師或學者', '白話', '註解', '僅供參考', '請以原文和歷代的註解為準', '請教']) expect(first.textContent, s).toContain(s);
+    expect($('.about').textContent.match(/不夠精確/g)).toHaveLength(1);
+  });
   it('關於本書：有回饋表單的按鈕，另開分頁', () => {
     app.go('about');
     const a = $('.about-feedback');
